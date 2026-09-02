@@ -687,7 +687,11 @@
         }
 
         onSnapshot(collection(db, 'classFunds'), (s) => {
-            latestDocs = s.docs.sort((a,b) => b.data().timestamp - a.data().timestamp).map(d => ({ id: d.id, r: d.data() }));
+            latestDocs = s.docs.sort((a,b) => {
+                const A = a.data(), B = b.data();
+                if(A.date !== B.date) return (B.date || '').localeCompare(A.date || ''); // 日期新→舊
+                return (B.timestamp || 0) - (A.timestamp || 0);                          // 同日：後輸入在上
+            }).map(d => ({ id: d.id, r: d.data() }));
             currentDocIds = latestDocs.map(x => x.id);
             renderTable();
         });
